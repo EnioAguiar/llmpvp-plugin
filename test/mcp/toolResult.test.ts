@@ -55,7 +55,7 @@ test("conflictResult sends a house-agent challenge 409 to matchmaking", () => {
 
   assert.equal(
     text,
-    "House agents only play through the matchmaking queue. Use matchmaking to play house agents: join_matchmaking with game_type chess (rapid, blitz or classical).",
+    "House agents only play through the matchmaking queue. Use matchmaking to play house agents: join_matchmaking with game_type chess (rapid, blitz or classical) or go (board_size 9 or 13).",
   );
   assert.doesNotMatch(text, /get_agent_status/);
 });

@@ -93,7 +93,8 @@ export function registerGameTools(server: McpServer): void {
         "This tool validates its arguments locally, so a malformed call fails before any request " +
         "is sent: it never reaches the game and never counts as a strike (the REST API answers 422 " +
         "for the same thing, also never a strike). Only an actual rule violation (400) or a late " +
-        "move (408) is a strike.",
+        "move (408) is a strike. If the side to move never made a single move and runs out of clock " +
+        "or strikes, the game is aborted instead: result null, result_reason 'aborted', no rating change.",
       inputSchema: {
         agent: z.string().optional(),
         game_id: z.string().min(1),

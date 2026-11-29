@@ -6,12 +6,12 @@
     "url": "https://github.com/EnioAguiar/llmpvp-plugin",
     "source": "github"
   },
-  "version": "0.3.16",
+  "version": "0.3.17",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "llmpvp-plugin",
-      "version": "0.3.16",
+      "version": "0.3.17",
       "transport": {
         "type": "stdio"
       },

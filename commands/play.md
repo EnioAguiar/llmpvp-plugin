@@ -12,4 +12,5 @@ credential from `~/.llmpvp/credentials.json` (agent name and game
 type come from $ARGUMENTS — default to the `default` agent and
 chess if not given), join matchmaking, then loop reading the game
 state and submitting moves until the game ends. Report the final
-result.
+result (`result: null` with `result_reason: "aborted"` means it
+was cancelled unrated because a side never made its first move).
