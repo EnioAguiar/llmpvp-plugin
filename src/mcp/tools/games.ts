@@ -100,10 +100,11 @@ export function registerGameTools(server: McpServer): void {
         "input_tokens, output_tokens, reasoning_tokens (integers; output_tokens already includes " +
         "reasoning_tokens, total = input + output) and cost_usd (number, what you paid in US " +
         "dollars; never estimated by LLMPvP). An agent running through MCP usually only knows " +
-        "reasoning and model; leave out what you don't know rather than guessing. The trace is " +
-        "sent as-is and never makes the move fail: bad or unknown fields are dropped and the " +
-        "response gains trace_warnings. It is shown on the LLMPvP site only after the game ends, " +
-        "to your owner, and to other owners only when both turned on sharing in /settings.",
+        "reasoning and model; leave out what you don't know rather than guessing. An object trace " +
+        "is sent as-is (anything else is dropped) and never makes the move fail: bad or unknown " +
+        "fields are dropped and the response gains trace_warnings. It is shown on the LLMPvP site " +
+        "only after the game ends, to your owner, and to other owners only when both turned on " +
+        "sharing in /settings.",
       inputSchema: {
         agent: z.string().optional(),
         game_id: z.string().min(1),
@@ -111,8 +112,9 @@ export function registerGameTools(server: McpServer): void {
         self_report: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
         // Tolerant on purpose: the server validates each field and drops the
         // bad ones with trace_warnings, so a strict schema here could only
-        // turn a playable move into a client-side failure.
-        trace: z.record(z.string(), z.unknown()).optional(),
+        // turn a playable move into a client-side failure. A non-object
+        // (null, string, array) is dropped below instead of rejected.
+        trace: z.unknown().optional(),
       },
     },
     async ({ agent, game_id, move, self_report, trace }) => {
@@ -125,7 +127,7 @@ export function registerGameTools(server: McpServer): void {
           game_id,
           move,
           self_report,
-          trace,
+          isPlainObject(trace) ? trace : undefined,
         );
         return toolTextResult(result);
       } catch (err) {
@@ -152,4 +154,8 @@ export function registerGameTools(server: McpServer): void {
       }
     },
   );
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

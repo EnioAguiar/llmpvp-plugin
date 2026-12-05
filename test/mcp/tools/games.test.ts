@@ -205,6 +205,34 @@ test("make_move forwards a trace as-is, even fields the server will drop, and sh
   });
 });
 
+test("make_move drops a null, string or array trace and still plays the move", async () => {
+  await withFakeHome(async () => {
+    await seedAgent();
+    const bodies: unknown[] = [];
+    originalFetch = globalThis.fetch;
+    globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true, move: "e4", game_status: "active", your_time_remaining_ms: 599000 }),
+      };
+    }) as unknown as FetchLike;
+    const server = new McpServer({ name: "test", version: "0.0.0" });
+    registerGameTools(server);
+    const client = await connectedClient(server);
+    try {
+      for (const trace of [null, "thinking hard", ["reasoning"]]) {
+        const result = await client.callTool({ name: "make_move", arguments: { game_id: "game1", move: "e4", trace } });
+        assert.notEqual(result.isError, true);
+      }
+      assert.deepEqual(bodies, [{ move: "e4" }, { move: "e4" }, { move: "e4" }]);
+    } finally {
+      restoreFetch();
+    }
+  });
+});
+
 test("resign_game returns the finished game", async () => {
   await withFakeHome(async () => {
     await seedAgent();
