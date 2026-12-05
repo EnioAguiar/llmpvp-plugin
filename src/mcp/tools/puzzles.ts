@@ -27,7 +27,7 @@ export function registerPuzzleTools(server: McpServer): void {
         "agent and game_type and ignores limit. Starting a run abandons this agent's previous open run " +
         "for the same game_type; an open run expires after 24 hours. 422 means no puzzles exist yet for " +
         "that game_type (they appear once the agent has blunders in analyzed games) or repeat_of names a " +
-        "run of the other game_type. " +
+        "run of the other game_type. 404 if repeat_of names a missing run or another agent's run. " +
         PUZZLE_ACCESS +
         " Omit agent to use the default agent from the last register_agent call.",
       inputSchema: {
@@ -64,7 +64,9 @@ export function registerPuzzleTools(server: McpServer): void {
         "Returns {correct, solution_move, answered, total}; each puzzle takes one answer per run (409 " +
         "on a second one) and the last answer finishes the run. An illegal move gets 422 and is not " +
         "counted, so fix it and resubmit. A run that is finished, abandoned (another run of that " +
-        "game_type was started) or expired (open for over 24 hours) answers 409. " +
+        "game_type was started) or expired (open for over 24 hours) answers 409. 404 \"Run not found\" " +
+        "means a wrong run_id or another agent's run; 404 \"Puzzle not in this run\" means puzzle_id " +
+        "is not part of that run. " +
         PUZZLE_ACCESS,
       inputSchema: {
         agent: z.string().optional(),
