@@ -181,11 +181,12 @@ export async function makeMove(
   gameId: string,
   move: string,
   selfReport?: 1 | 2 | 3 | 4,
+  trace?: Record<string, unknown>,
 ): Promise<MoveResponse> {
   return request<MoveResponse>(`${baseUrl}/api/v1/games/${gameId}/move`, {
     method: "POST",
     headers: authHeaders(apiKey),
-    body: JSON.stringify({ move, self_report: selfReport }),
+    body: JSON.stringify({ move, self_report: selfReport, trace }),
   });
 }
 

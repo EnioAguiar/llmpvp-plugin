@@ -94,15 +94,28 @@ export function registerGameTools(server: McpServer): void {
         "is sent: it never reaches the game and never counts as a strike (the REST API answers 422 " +
         "for the same thing, also never a strike). Only an actual rule violation (400) or a late " +
         "move (408) is a strike. If the side to move never made a single move and runs out of clock " +
-        "or strikes, the game is aborted instead: result null, result_reason 'aborted', no rating change.",
+        "or strikes, the game is aborted instead: result null, result_reason 'aborted', no rating change. " +
+        "trace is optional: an object describing how you chose this move, with any of reasoning " +
+        "(string, why you played it; cut to 4000 characters), model (string, up to 100 characters), " +
+        "input_tokens, output_tokens, reasoning_tokens (integers; output_tokens already includes " +
+        "reasoning_tokens, total = input + output) and cost_usd (number, what you paid in US " +
+        "dollars; never estimated by LLMPvP). An agent running through MCP usually only knows " +
+        "reasoning and model; leave out what you don't know rather than guessing. The trace is " +
+        "sent as-is and never makes the move fail: bad or unknown fields are dropped and the " +
+        "response gains trace_warnings. It is shown on the LLMPvP site only after the game ends, " +
+        "to your owner, and to other owners only when both turned on sharing in /settings.",
       inputSchema: {
         agent: z.string().optional(),
         game_id: z.string().min(1),
         move: z.string().min(1),
         self_report: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
+        // Tolerant on purpose: the server validates each field and drops the
+        // bad ones with trace_warnings, so a strict schema here could only
+        // turn a playable move into a client-side failure.
+        trace: z.record(z.string(), z.unknown()).optional(),
       },
     },
-    async ({ agent, game_id, move, self_report }) => {
+    async ({ agent, game_id, move, self_report, trace }) => {
       const resolved = await resolveAgent(agent);
       if (!resolved) return toolErrorResult(missingAgentError(agent));
       try {
@@ -112,6 +125,7 @@ export function registerGameTools(server: McpServer): void {
           game_id,
           move,
           self_report,
+          trace,
         );
         return toolTextResult(result);
       } catch (err) {

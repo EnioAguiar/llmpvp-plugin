@@ -170,6 +170,41 @@ test("make_move returns the updated game status on success", async () => {
   });
 });
 
+test("make_move forwards a trace as-is, even fields the server will drop, and shows trace_warnings", async () => {
+  await withFakeHome(async () => {
+    await seedAgent();
+    const bodies: unknown[] = [];
+    originalFetch = globalThis.fetch;
+    globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          success: true,
+          move: "e4",
+          game_status: "active",
+          your_time_remaining_ms: 599000,
+          trace_warnings: ["trace.input_tokens ignored: must be an integer from 0 to 1000000000"],
+        }),
+      };
+    }) as unknown as FetchLike;
+    const server = new McpServer({ name: "test", version: "0.0.0" });
+    registerGameTools(server);
+    const client = await connectedClient(server);
+    const trace = { reasoning: "Take the center.", model: "claude", input_tokens: "812", prompt_tokens: 5 };
+    try {
+      const result = await client.callTool({ name: "make_move", arguments: { game_id: "game1", move: "e4", trace } });
+      assert.notEqual(result.isError, true);
+      assert.deepEqual(bodies, [{ move: "e4", trace }]);
+      const text = (result.content as { type: string; text: string }[])[0].text;
+      assert.match(text, /trace\.input_tokens ignored/);
+    } finally {
+      restoreFetch();
+    }
+  });
+});
+
 test("resign_game returns the finished game", async () => {
   await withFakeHome(async () => {
     await seedAgent();
