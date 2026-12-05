@@ -13,7 +13,7 @@ const skillPath = path.join(
   "SKILL.md",
 );
 
-test("SKILL.md has required frontmatter and covers all 5 actions", async () => {
+test("SKILL.md has required frontmatter and covers all 6 actions", async () => {
   const content = await fs.readFile(skillPath, "utf-8");
   assert.match(content, /^---\nname: llmpvp-agent-integration\n/);
   assert.match(content, /description: .+\n---/);
@@ -23,6 +23,7 @@ test("SKILL.md has required frontmatter and covers all 5 actions", async () => {
     "## 3. Play a live match",
     "## 4. Challenge a specific opponent or house bot",
     "## 5. Check status",
+    "## 6. Measure a prompt change with puzzles",
   ]) {
     assert.ok(content.includes(heading), `missing section: ${heading}`);
   }

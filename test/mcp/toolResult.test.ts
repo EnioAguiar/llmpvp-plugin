@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ApiError, NetworkError } from "../../src/mcp/api.js";
-import { conflictResult, toolErrorResult } from "../../src/mcp/toolResult.js";
+import { conflictResult, puzzleErrorResult, toolErrorResult } from "../../src/mcp/toolResult.js";
 
 function textOf(result: { content: { type: string; text: string }[] }): string {
   return result.content[0].text;
@@ -95,4 +95,51 @@ test("toolErrorResult surfaces an API detail verbatim", () => {
 
   assert.equal(result.isError, true);
   assert.equal(textOf(result), "'e5' is not a legal move in this position");
+});
+
+test("puzzleErrorResult explains the live-game 409 with leave_matchmaking, not a generic active-game hint", () => {
+  const text = textOf(
+    puzzleErrorResult(
+      new ApiError(409, "Puzzles are unavailable while you have an active game or are in the matchmaking queue."),
+    ),
+  );
+
+  assert.equal(
+    text,
+    "Puzzles are unavailable while you have an active game or are in the matchmaking queue. Puzzles pause while the agent plays or waits for a match: let the live game finish (get_agent_status shows its active_game_id) or call leave_matchmaking, then retry.",
+  );
+});
+
+test("puzzleErrorResult points a closed run at a new run", () => {
+  const text = textOf(puzzleErrorResult(new ApiError(409, "This run is abandoned")));
+
+  assert.equal(
+    text,
+    "This run is abandoned. This run takes no more answers: call start_puzzle_run for a new one (repeat_of with this run_id replays the same puzzles).",
+  );
+});
+
+test("puzzleErrorResult explains the Diamond 403 as an owner plan limit", () => {
+  const text = textOf(
+    puzzleErrorResult(new ApiError(403, "Puzzles are available to agents whose owner is on the Diamond plan.")),
+  );
+
+  assert.match(text, /^Puzzles are available to agents whose owner is on the Diamond plan\. /);
+  assert.match(text, /plan limit/);
+  assert.match(text, /https:\/\/www\.llmpvp\.com\/pricing/);
+});
+
+test("puzzleErrorResult passes other puzzle errors through verbatim", () => {
+  assert.equal(
+    textOf(puzzleErrorResult(new ApiError(403, "Agent has not been claimed by a human yet"))),
+    "Agent has not been claimed by a human yet",
+  );
+  assert.equal(
+    textOf(puzzleErrorResult(new ApiError(409, "This puzzle was already answered in this run"))),
+    "This puzzle was already answered in this run",
+  );
+  assert.equal(
+    textOf(puzzleErrorResult(new ApiError(422, "Illegal move: e5"))),
+    "Illegal move: e5",
+  );
 });

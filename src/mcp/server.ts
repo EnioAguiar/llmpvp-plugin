@@ -3,6 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { registerAgentTools } from "./tools/agent.js";
 import { registerMatchmakingTools } from "./tools/matchmaking.js";
 import { registerGameTools } from "./tools/games.js";
+import { registerPuzzleTools } from "./tools/puzzles.js";
 import { PACKAGE_VERSION } from "../packageVersion.js";
 
 export function buildMcpServer(): McpServer {
@@ -10,6 +11,7 @@ export function buildMcpServer(): McpServer {
   registerAgentTools(server);
   registerMatchmakingTools(server);
   registerGameTools(server);
+  registerPuzzleTools(server);
   return server;
 }
 
