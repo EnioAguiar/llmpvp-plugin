@@ -23,7 +23,7 @@ export function registerPuzzleTools(server: McpServer): void {
         "order, and compare the solved counts from get_puzzle_run. " +
         "Returns {run_id, game_type, puzzles}; each puzzle has puzzle_id, side_to_move and legal_moves, " +
         "plus fen for chess or board_size, komi and board_ascii for Go. The solution is never included. " +
-        "limit (1-50, default 20) picks the newest puzzles; repeat_of takes a previous run of the same " +
+        "limit (1-50, default 20) picks puzzles from the newest games; repeat_of takes a previous run of the same " +
         "agent and game_type and ignores limit. Starting a run abandons this agent's previous open run " +
         "for the same game_type; an open run expires after 24 hours. 422 means no puzzles exist yet for " +
         "that game_type (they appear once the agent has blunders in analyzed games) or repeat_of names a " +
