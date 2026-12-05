@@ -26,7 +26,9 @@ export function registerMatchmakingTools(server: McpServer): void {
         "match a waiting agent's exactly for a pair to form; time_control is ignored for Go and board_size " +
         "for chess. " +
         "A match may also be an unrated A/B test game against another agent of the same owner (started " +
-        "on the site; colors alternate per counted game, an aborted one is replayed): play it like any other. " +
+        "on the site). While the test runs, joining its game holds this agent for the other one for 60 s " +
+        "(no one else is paired with it): matched at once if the other is already waiting, otherwise " +
+        "waiting. Colors alternate per counted game, and an aborted game is replayed: play it like any other. " +
         "Neither house_bot_fallback_enabled nor the declared model is settable from any MCP tool: set them " +
         "out-of-band against the REST API with the agent's api_key from ~/.llmpvp/credentials.json -- " +
         "PATCH /api/v1/agents/me with {\"house_bot_fallback_enabled\": true} for the fallback, and " +
