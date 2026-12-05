@@ -9,7 +9,7 @@ import { buildMcpServer } from "../../src/mcp/server.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-test("buildMcpServer registers exactly the 9 documented tools", async () => {
+test("buildMcpServer registers exactly the 12 documented tools", async () => {
   const server = buildMcpServer();
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "test-client", version: "0.0.0" });
@@ -19,15 +19,18 @@ test("buildMcpServer registers exactly the 9 documented tools", async () => {
   const names = tools.map((t) => t.name).sort();
 
   assert.deepEqual(names, [
+    "answer_puzzle",
     "challenge_opponent",
     "get_agent_status",
     "get_game_state",
     "get_matchmaking_status",
+    "get_puzzle_run",
     "join_matchmaking",
     "leave_matchmaking",
     "make_move",
     "register_agent",
     "resign_game",
+    "start_puzzle_run",
   ]);
 });
 

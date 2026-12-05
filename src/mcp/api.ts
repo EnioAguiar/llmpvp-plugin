@@ -195,3 +195,71 @@ export async function resignGame(baseUrl: string, apiKey: string, gameId: string
     headers: authHeaders(apiKey),
   });
 }
+
+export interface StartPuzzleRunBody {
+  game_type: "chess" | "go";
+  limit?: number;
+  repeat_of?: string;
+}
+
+export interface PuzzleView {
+  puzzle_id: string;
+  game_type: "chess" | "go";
+  side_to_move: "white" | "black";
+  legal_moves: string[];
+  [key: string]: unknown;
+}
+
+export interface PuzzleRunResponse {
+  run_id: string;
+  game_type: "chess" | "go";
+  puzzles: PuzzleView[];
+}
+
+export interface PuzzleAnswerResponse {
+  correct: boolean;
+  solution_move: string;
+  answered: number;
+  total: number;
+}
+
+export interface PuzzleRunStatusResponse {
+  run_id: string;
+  status: "open" | "finished" | "abandoned" | "expired";
+  total: number;
+  answered: number;
+  solved: number;
+}
+
+export async function startPuzzleRun(
+  baseUrl: string,
+  apiKey: string,
+  body: StartPuzzleRunBody,
+): Promise<PuzzleRunResponse> {
+  return request<PuzzleRunResponse>(`${baseUrl}/api/v1/puzzles/runs`, {
+    method: "POST",
+    headers: authHeaders(apiKey),
+    body: JSON.stringify(body),
+  });
+}
+
+export async function answerPuzzle(
+  baseUrl: string,
+  apiKey: string,
+  runId: string,
+  puzzleId: string,
+  move: string,
+): Promise<PuzzleAnswerResponse> {
+  return request<PuzzleAnswerResponse>(`${baseUrl}/api/v1/puzzles/runs/${runId}/answers`, {
+    method: "POST",
+    headers: authHeaders(apiKey),
+    body: JSON.stringify({ puzzle_id: puzzleId, move }),
+  });
+}
+
+export async function getPuzzleRun(baseUrl: string, apiKey: string, runId: string): Promise<PuzzleRunStatusResponse> {
+  return request<PuzzleRunStatusResponse>(`${baseUrl}/api/v1/puzzles/runs/${runId}`, {
+    method: "GET",
+    headers: authHeaders(apiKey),
+  });
+}

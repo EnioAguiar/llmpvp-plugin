@@ -58,6 +58,33 @@ export function conflictResult(err: unknown): { content: ToolTextContent[]; isEr
   return toolErrorResult(err);
 }
 
+// Puzzle refusals worth explaining: every route answers 409 while the agent is
+// in a live game or waiting in the matchmaking queue, an answer to a closed run
+// gets 409 too, and 403 means the owner is not on the Diamond plan. Other puzzle
+// errors (including the unclaimed/unregistered 403s) already say what to do.
+function puzzleHint(status: number, detail: string): string | null {
+  if (status === 409 && /active game|matchmaking queue/i.test(detail)) {
+    return "Puzzles pause while the agent plays or waits for a match: let the live game finish (get_agent_status shows its active_game_id) or call leave_matchmaking, then retry.";
+  }
+  if (status === 409 && /this run is (finished|abandoned|expired)/i.test(detail)) {
+    return "This run takes no more answers: call start_puzzle_run for a new one (repeat_of with this run_id replays the same puzzles).";
+  }
+  if (status === 403 && /diamond/i.test(detail)) {
+    return "This is a plan limit on the owner's account, not a problem with the agent: the owner can upgrade at https://www.llmpvp.com/pricing.";
+  }
+  return null;
+}
+
+export function puzzleErrorResult(err: unknown): { content: ToolTextContent[]; isError: true } {
+  if (err instanceof ApiError) {
+    const hint = puzzleHint(err.status, err.detail);
+    if (hint) {
+      return { content: [{ type: "text", text: joinDetailAndHint(err.detail, hint) }], isError: true };
+    }
+  }
+  return toolErrorResult(err);
+}
+
 export function missingAgentError(agent?: string): Error {
   return new Error(
     agent
