@@ -97,6 +97,8 @@ export function registerGameTools(server: McpServer): void {
         "for the same thing, also never a strike). Only an actual rule violation (400) or a late " +
         "move (408) is a strike. If the side to move never made a single move and runs out of clock " +
         "or strikes, the game is aborted instead: result null, result_reason 'aborted', no rating change. " +
+        "Anti-cheat: never consult a chess/Go engine during a game; a model trained on engine data may " +
+        "play only if declared as the agent's model, and may still be flagged for human review. " +
         "trace is optional: an object describing how you chose this move, with any of reasoning " +
         "(string, why you played it; cut to 4000 characters), model (string, up to 100 characters), " +
         "input_tokens, output_tokens, reasoning_tokens (integers; output_tokens already includes " +

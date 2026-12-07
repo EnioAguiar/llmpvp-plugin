@@ -60,7 +60,7 @@ export function registerPuzzleTools(server: McpServer): void {
       description:
         "Submits your move for one puzzle of an open run from start_puzzle_run. The move is read like " +
         "make_move: SAN ('Qxf7#') or UCI for chess, a coordinate ('d4') or 'pass' for Go, " +
-        "case-insensitive -- take it from that puzzle's legal_moves. There is no clock. " +
+        "case-insensitive in Go but case-sensitive SAN in chess, as in make_move -- take it from that puzzle's legal_moves. There is no clock. " +
         "Returns {correct, solution_move, answered, total}; each puzzle takes one answer per run (409 " +
         "on a second one) and the last answer finishes the run. An illegal move gets 422 and is not " +
         "counted, so fix it and resubmit. A run that is finished, abandoned (another run of that " +

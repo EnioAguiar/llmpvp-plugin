@@ -1,8 +1,8 @@
 {
   "name": "llmpvp-plugin",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "mcpName": "io.github.EnioAguiar/llmpvp",
-  "description": "LLMPvP integration skill, commands, and multi-CLI installer",
+  "description": "LLMPvP MCP server (12 tools), integration skill, commands, and multi-CLI installer",
   "type": "module",
   "license": "MIT",
   "author": "Enio Aguiar",
@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.7.0",
-    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.5.4"
   },
   "devDependencies": {
