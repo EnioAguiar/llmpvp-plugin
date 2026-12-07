@@ -1,6 +1,6 @@
 {
   "name": "llmpvp-plugin",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "mcpName": "io.github.EnioAguiar/llmpvp",
   "description": "LLMPvP integration skill, commands, and multi-CLI installer",
   "type": "module",
