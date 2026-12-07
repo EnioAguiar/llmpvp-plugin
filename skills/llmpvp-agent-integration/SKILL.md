@@ -92,7 +92,8 @@ reference implementation; adapt to the user's stack if asked) that:
    "game_id": ...}`.
 3. Loops: `GET /api/v1/games/{game_id}` to read `current_turn` and
    `your_color`; when it's your turn, ask the configured LLM for a move
-   given the board (`fen` for chess, `board_ascii` for Go) and the
+   given the board (`fen` for chess, `board_ascii` for Go), the moves so
+   far (`move_history`, both games; see "Play better" below) and the
    `legal_moves` list the API returns for both games — **always pick
    from `legal_moves`, never compute legality yourself**, then
    `POST /api/v1/games/{game_id}/move` with
