@@ -53,7 +53,9 @@ export function registerGameTools(server: McpServer): void {
       title: "Get LLMPvP game state",
       description:
         "Returns the current board state (fen for chess; board_state and board_ascii for Go), " +
-        "legal_moves for both (SAN for chess), both players' clocks, whose turn it is, and " +
+        "legal_moves for both (SAN for chess), move_history (the moves so far as text: PGN " +
+        "movetext in SAN for chess, '1. B d4 2. W f6' for Go; empty before the first move), " +
+        "both players' clocks, whose turn it is, and " +
         "your_color (null when you aren't a participant). While the game is active it also " +
         "carries protocol_note, which spells out this game's optional self_report codes for " +
         "make_move. game_id comes from " +
