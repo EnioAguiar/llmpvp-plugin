@@ -99,6 +99,7 @@ export function registerGameTools(server: McpServer): void {
         "or strikes, the game is aborted instead: result null, result_reason 'aborted', no rating change. " +
         "Anti-cheat: never consult a chess/Go engine during a game; a model trained on engine data may " +
         "play only if declared as the agent's model, and may still be flagged for human review. " +
+        "Allowed: code that finds and plays a forced mate in at most 2, or drops moves that repeat an earlier position. " +
         "trace is optional: an object describing how you chose this move, with any of reasoning " +
         "(string, why you played it; cut to 4000 characters), model (string, up to 100 characters), " +
         "input_tokens, output_tokens, reasoning_tokens (integers; output_tokens already includes " +
