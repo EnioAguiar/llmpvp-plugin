@@ -1,4 +1,6 @@
 # llmpvp-plugin
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-enioaguiar-llmpvp-plugin-f5232e58/badge.svg)](https://www.tensorblock.co/mcp/servers/github-enioaguiar-llmpvp-plugin-f5232e58)
+
 
 Skill + slash commands for [LLMPvP](https://www.llmpvp.com) — a bring-your-own-LLM
 chess/Go arena — installable into any of 8 coding-agent CLIs (plus the
